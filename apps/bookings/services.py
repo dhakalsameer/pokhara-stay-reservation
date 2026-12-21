@@ -1,12 +1,13 @@
 
+from django.core.exceptions import ValidationError
+from django.db import transaction
+
+from apps.properties.models import Room
 from .models import Booking
 
 
 def is_room_available(room, check_in, check_out):
-    """
-    Return True if the room has no conflicting bookings
-    during the requested date range.
-    """
+    """Check whether a room has conflicting bookings."""
 
     conflicting_bookings = Booking.objects.filter(
         room=room,
@@ -20,3 +21,60 @@ def is_room_available(room, check_in, check_out):
     )
 
     return not conflicting_bookings.exists()
+
+
+@transaction.atomic
+def create_booking(customer, room_id, check_in, check_out, number_of_guests):
+    """
+    Create a booking safely while locking the selected room.
+    """
+
+    # 1. Lock the room until this transaction finishes.
+    try:
+        room = Room.objects.select_for_update().get(pk=room_id)
+    except Room.DoesNotExist:
+        raise ValidationError("The selected room does not exist.")
+
+    # 2. Check whether the room is operational.
+    if room.status != Room.RoomStatus.AVAILABLE:
+        raise ValidationError("This room is not currently bookable.")
+
+    # 3. Check the room's capacity.
+    if number_of_guests < 1:
+        raise ValidationError("At least one guest is required.")
+
+    if number_of_guests > room.room_type.capacity:
+        raise ValidationError("Guest count exceeds room capacity.")
+
+    # 4. Check the requested dates.
+    if check_in >= check_out:
+        raise ValidationError("Check-out must be after check-in.")
+
+    # 5. Check existing reservations.
+    if not is_room_available(room, check_in, check_out):
+        raise ValidationError(
+            "This room is already booked for the selected dates."
+        )
+
+    # 6. Calculate the booking price.
+    number_of_nights = (check_out - check_in).days
+
+    total_price = (
+        room.room_type.price_per_night * number_of_nights
+    )
+
+    # 7. Validate and save the booking.
+    booking = Booking(
+        customer=customer,
+        room=room,
+        check_in=check_in,
+        check_out=check_out,
+        number_of_guests=number_of_guests,
+        total_price=total_price,
+        status=Booking.BookingStatus.PENDING,
+    )
+
+    booking.full_clean()
+    booking.save()
+
+    return booking

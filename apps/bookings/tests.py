@@ -1,5 +1,7 @@
 
 from datetime import date
+from django.core.exceptions import ValidationError
+from apps.bookings.services import create_booking
 
 from django.test import TestCase
 
@@ -54,6 +56,32 @@ class RoomAvailabilityTests(TestCase):
             total_price=10500,
             status=Booking.BookingStatus.CONFIRMED,
         )
+
+    def test_create_booking_successfully(self):
+        booking = create_booking(
+            customer=self.customer,
+            room_id=self.room.id,
+            check_in=date(2027, 1, 14),
+            check_out=date(2027, 1, 17),
+            number_of_guests=2,
+        )
+
+        self.assertEqual(
+            booking.status,
+            Booking.BookingStatus.PENDING,
+        )
+
+        self.assertEqual(booking.total_price, 10500)
+
+    def test_create_booking_rejects_overlapping_dates(self):
+        with self.assertRaises(ValidationError):
+            create_booking(
+                customer=self.customer,
+                room_id=self.room.id,
+                check_in=date(2027, 1, 11),
+                check_out=date(2027, 1, 14),
+                number_of_guests=2,
+            )
 
     def test_overlapping_booking_is_unavailable(self):
         result = is_room_available(
