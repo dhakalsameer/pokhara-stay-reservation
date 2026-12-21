@@ -78,3 +78,54 @@ def create_booking(customer, room_id, check_in, check_out, number_of_guests):
     booking.save()
 
     return booking
+
+
+@transaction.atomic
+def confirm_booking(booking_id, owner):
+    booking = (
+        Booking.objects
+        .select_for_update()
+        .select_related("room__room_type__property")
+        .get(pk=booking_id)
+    )
+
+    if booking.room.room_type.property.owner_id != owner.id:
+        raise ValidationError(
+            "You cannot manage bookings for another owner's property."
+        )
+
+    if booking.status != Booking.BookingStatus.PENDING:
+        raise ValidationError(
+            "Only pending bookings can be confirmed."
+        )
+
+    booking.status = Booking.BookingStatus.CONFIRMED
+    booking.save(update_fields=["status", "updated_at"])
+
+    return booking
+
+
+@transaction.atomic
+def reject_booking(booking_id, owner):
+    booking = (
+        Booking.objects
+        .select_for_update()
+        .select_related("room__room_type__property")
+        .get(pk=booking_id)
+    )
+
+    if booking.room.room_type.property.owner_id != owner.id:
+        raise ValidationError(
+            "You cannot manage bookings for another owner's property."
+        )
+
+    if booking.status != Booking.BookingStatus.PENDING:
+        raise ValidationError(
+            "Only pending bookings can be rejected."
+        )
+
+    booking.status = Booking.BookingStatus.REJECTED
+    booking.save(update_fields=["status", "updated_at"])
+
+    return booking
+

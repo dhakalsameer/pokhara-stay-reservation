@@ -2,6 +2,7 @@
 from datetime import date
 from django.core.exceptions import ValidationError
 from apps.bookings.services import create_booking
+from apps.bookings.services import confirm_booking, reject_booking
 
 from django.test import TestCase
 
@@ -122,3 +123,43 @@ class RoomAvailabilityTests(TestCase):
         )
 
         self.assertTrue(result)
+
+    
+    def test_owner_can_confirm_pending_booking(self):
+        booking = Booking.objects.create(
+            customer=self.customer,
+            room=self.room,
+            check_in=date(2027, 1, 14),
+            check_out=date(2027, 1, 16),
+            number_of_guests=2,
+            total_price=7000,
+            status=Booking.BookingStatus.PENDING,
+        )
+
+        confirmed = confirm_booking(booking.id, self.owner)
+
+        self.assertEqual(
+            confirmed.status,
+            Booking.BookingStatus.CONFIRMED,
+        )
+
+    def test_owner_cannot_manage_another_owners_booking(self):
+        another_owner = User.objects.create_user(
+            username="another_owner",
+            password="testpassword123",
+            role=User.Role.OWNER,
+        )
+
+        booking = Booking.objects.create(
+            customer=self.customer,
+            room=self.room,
+            check_in=date(2027, 1, 14),
+            check_out=date(2027, 1, 16),
+            number_of_guests=2,
+            total_price=7000,
+            status=Booking.BookingStatus.PENDING,
+        )
+
+        with self.assertRaises(ValidationError):
+            confirm_booking(booking.id, another_owner)
+
