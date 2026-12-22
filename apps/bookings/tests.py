@@ -3,6 +3,7 @@ from datetime import date
 from django.core.exceptions import ValidationError
 from apps.bookings.services import create_booking
 from apps.bookings.services import confirm_booking, reject_booking
+from apps.bookings.forms import BookingForm
 
 from django.test import TestCase
 
@@ -194,5 +195,37 @@ class RoomAvailabilityTests(TestCase):
             second_booking.status,
             Booking.BookingStatus.PENDING,
         )
+
+    
+    def test_booking_form_accepts_valid_data(self):
+        form = BookingForm(data={
+            "room": self.room.id,
+            "check_in": "2027-01-14",
+            "check_out": "2027-01-16",
+            "number_of_guests": 2,
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_booking_form_rejects_invalid_date_range(self):
+        form = BookingForm(data={
+            "room": self.room.id,
+            "check_in": "2027-01-16",
+            "check_out": "2027-01-14",
+            "number_of_guests": 2,
+        })
+
+        self.assertFalse(form.is_valid())
+
+    def test_booking_form_rejects_excess_guests(self):
+        form = BookingForm(data={
+            "room": self.room.id,
+            "check_in": "2027-01-14",
+            "check_out": "2027-01-16",
+            "number_of_guests": 3,
+        })
+
+        self.assertFalse(form.is_valid())
+
 
 
