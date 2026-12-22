@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Booking Successful | Pokhara Stay</title>
+  </head>
+  <body>
+    <h1>Booking Request Submitted!</h1>
+
+    <p>Your booking request has been created.</p>
+
+    <h2>Booking Details</h2>
+
+    <p>Booking ID: {{ booking.id }}</p>
+    <p>Room: {{ booking.room.room_number }}</p>
+    <p>Property: {{ booking.room.room_type.property.name }}</p>
+    <p>Check-in: {{ booking.check_in }}</p>
+    <p>Check-out: {{ booking.check_out }}</p>
+    <p>Guests: {{ booking.number_of_guests }}</p>
+    <p>Total Price: Rs. {{ booking.total_price }}</p>
+    <p>Status: {{ booking.get_status_display }}</p>
+
+    <a href="{% url 'booking_create' %}">Create Another Booking</a>
+  </body>
+</html>

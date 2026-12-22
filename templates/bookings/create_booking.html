@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Booking | Pokhara Stay</title>
+  </head>
+  <body>
+    <h1>Book Your Stay</h1>
+
+    <p>Choose your room and booking dates.</p>
+
+    {% if messages %} {% for message in messages %}
+    <p>{{ message }}</p>
+    {% endfor %} {% endif %}
+
+    <form method="POST">
+      {% csrf_token %} {{ form.non_field_errors }}
+
+      <p>{{ form.room.label_tag }} {{ form.room }} {{ form.room.errors }}</p>
+
+      <p>
+        {{ form.check_in.label_tag }} {{ form.check_in }} {{
+        form.check_in.errors }}
+      </p>
+
+      <p>
+        {{ form.check_out.label_tag }} {{ form.check_out }} {{
+        form.check_out.errors }}
+      </p>
+
+      <p>
+        {{ form.number_of_guests.label_tag }} {{ form.number_of_guests }} {{
+        form.number_of_guests.errors }}
+      </p>
+
+      <button type="submit">Request Booking</button>
+    </form>
+  </body>
+</html>
