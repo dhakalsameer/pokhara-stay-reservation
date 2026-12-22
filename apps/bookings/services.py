@@ -80,8 +80,59 @@ def create_booking(customer, room_id, check_in, check_out, number_of_guests):
     return booking
 
 
+
 @transaction.atomic
 def confirm_booking(booking_id, owner):
+
+    # Lock the booking first.
+    try:
+        booking = (
+            Booking.objects
+            .select_for_update()
+            .get(pk=booking_id)
+        )
+    except Booking.DoesNotExist:
+        raise ValidationError("Booking does not exist.")
+
+    # Lock the room before checking availability.
+    room = Room.objects.select_for_update().get(
+        pk=booking.room_id
+    )
+
+    # Verify property ownership.
+    if room.room_type.property.owner_id != owner.id:
+        raise ValidationError(
+            "You cannot manage another owner's booking."
+        )
+
+    # Only pending bookings can be confirmed.
+    if booking.status != Booking.BookingStatus.PENDING:
+        raise ValidationError(
+            "Only pending bookings can be confirmed."
+        )
+
+    # Recheck availability, excluding this booking itself.
+    conflicting_bookings = Booking.objects.filter(
+        room=room,
+        check_in__lt=booking.check_out,
+        check_out__gt=booking.check_in,
+        status__in=[
+            Booking.BookingStatus.PENDING,
+            Booking.BookingStatus.CONFIRMED,
+            Booking.BookingStatus.CHECKED_IN,
+        ],
+    ).exclude(pk=booking.pk)
+
+    if conflicting_bookings.exists():
+        raise ValidationError(
+            "This room has another booking for these dates."
+        )
+
+    booking.status = Booking.BookingStatus.CONFIRMED
+    booking.save(update_fields=["status", "updated_at"])
+
+    return booking
+
     booking = (
         Booking.objects
         .select_for_update()

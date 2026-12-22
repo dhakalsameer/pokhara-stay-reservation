@@ -163,3 +163,36 @@ class RoomAvailabilityTests(TestCase):
         with self.assertRaises(ValidationError):
             confirm_booking(booking.id, another_owner)
 
+    
+    def test_confirmation_rejects_overlapping_pending_booking(self):
+        first_booking = Booking.objects.create(
+            customer=self.customer,
+            room=self.room,
+            check_in=date(2027, 1, 14),
+            check_out=date(2027, 1, 17),
+            number_of_guests=2,
+            total_price=10500,
+            status=Booking.BookingStatus.CONFIRMED,
+        )
+
+        second_booking = Booking.objects.create(
+            customer=self.customer,
+            room=self.room,
+            check_in=date(2027, 1, 15),
+            check_out=date(2027, 1, 18),
+            number_of_guests=2,
+            total_price=10500,
+            status=Booking.BookingStatus.PENDING,
+        )
+
+        with self.assertRaises(ValidationError):
+            confirm_booking(second_booking.id, self.owner)
+
+        second_booking.refresh_from_db()
+
+        self.assertEqual(
+            second_booking.status,
+            Booking.BookingStatus.PENDING,
+        )
+
+
