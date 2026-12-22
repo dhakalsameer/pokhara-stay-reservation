@@ -1,7 +1,7 @@
 
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import render, redirect
 from django.contrib.auth import get_user_model
 
@@ -17,11 +17,9 @@ def create_booking_view(request):
 
     # Only customers can create bookings.
     if request.user.role != User.Role.CUSTOMER:
-        messages.error(
-            request,
-            "Only customers can create bookings.",
-        )
-        return redirect("home")
+     raise PermissionDenied(
+        "Only customers can create bookings."
+    )
 
     if request.method == "POST":
         form = BookingForm(request.POST)
