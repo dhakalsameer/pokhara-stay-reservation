@@ -6,35 +6,45 @@
     <title>Create Booking | Pokhara Stay</title>
   </head>
   <body>
-    <h1>Book Your Stay</h1>
+    <header>
+      <h1>Pokhara Stay</h1>
+      <p>Find your comfortable stay in Pokhara.</p>
+    </header>
 
-    <p>Choose your room and booking dates.</p>
+    <main>
+      <h2>Book Your Stay</h2>
+      <p>Select your room and travel dates to request a booking.</p>
 
-    {% if messages %} {% for message in messages %}
-    <p>{{ message }}</p>
-    {% endfor %} {% endif %}
+      {% if messages %} {% for message in messages %}
+      <p>{{ message }}</p>
+      {% endfor %} {% endif %}
 
-    <form method="POST">
-      {% csrf_token %} {{ form.non_field_errors }}
+      <form method="POST">
+        {% csrf_token %} {% if form.non_field_errors %}
+        <div role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
 
-      <p>{{ form.room.label_tag }} {{ form.room }} {{ form.room.errors }}</p>
+        <div>
+          {{ form.room.label_tag }} {{ form.room }} {{ form.room.errors }}
+        </div>
 
-      <p>
-        {{ form.check_in.label_tag }} {{ form.check_in }} {{
-        form.check_in.errors }}
-      </p>
+        <div>
+          {{ form.check_in.label_tag }} {{ form.check_in }} {{
+          form.check_in.errors }}
+        </div>
 
-      <p>
-        {{ form.check_out.label_tag }} {{ form.check_out }} {{
-        form.check_out.errors }}
-      </p>
+        <div>
+          {{ form.check_out.label_tag }} {{ form.check_out }} {{
+          form.check_out.errors }}
+        </div>
 
-      <p>
-        {{ form.number_of_guests.label_tag }} {{ form.number_of_guests }} {{
-        form.number_of_guests.errors }}
-      </p>
+        <div>
+          {{ form.number_of_guests.label_tag }} {{ form.number_of_guests }} {{
+          form.number_of_guests.errors }}
+        </div>
 
-      <button type="submit">Request Booking</button>
-    </form>
+        <button type="submit">Request Booking</button>
+      </form>
+    </main>
   </body>
 </html>

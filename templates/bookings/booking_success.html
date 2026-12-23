@@ -6,21 +6,49 @@
     <title>Booking Successful | Pokhara Stay</title>
   </head>
   <body>
-    <h1>Booking Request Submitted!</h1>
+    <header>
+      <h1>Pokhara Stay</h1>
+    </header>
 
-    <p>Your booking request has been created.</p>
+    <main>
+      <h2>Booking Request Submitted!</h2>
 
-    <h2>Booking Details</h2>
+      <p>
+        Your booking request has been successfully created. The property owner
+        will review your request.
+      </p>
 
-    <p>Booking ID: {{ booking.id }}</p>
-    <p>Room: {{ booking.room.room_number }}</p>
-    <p>Property: {{ booking.room.room_type.property.name }}</p>
-    <p>Check-in: {{ booking.check_in }}</p>
-    <p>Check-out: {{ booking.check_out }}</p>
-    <p>Guests: {{ booking.number_of_guests }}</p>
-    <p>Total Price: Rs. {{ booking.total_price }}</p>
-    <p>Status: {{ booking.get_status_display }}</p>
+      <section>
+        <h3>Booking Details</h3>
 
-    <a href="{% url 'booking_create' %}">Create Another Booking</a>
+        <p><strong>Booking ID:</strong> #{{ booking.id }}</p>
+
+        <p>
+          <strong>Property:</strong>
+          {{ booking.room.room_type.property.name }}
+        </p>
+
+        <p>
+          <strong>Room:</strong>
+          {{ booking.room.room_number }} ({{ booking.room.room_type.name }})
+        </p>
+
+        <p><strong>Check-in:</strong> {{ booking.check_in }}</p>
+        <p><strong>Check-out:</strong> {{ booking.check_out }}</p>
+        <p><strong>Guests:</strong> {{ booking.number_of_guests }}</p>
+
+        <p>
+          <strong>Total Price:</strong>
+          Rs. {{ booking.total_price }}
+        </p>
+
+        <p>
+          <strong>Status:</strong>
+          {{ booking.get_status_display }}
+        </p>
+      </section>
+
+      <a href="{% url 'booking_create' %}"> Create Another Booking </a>
+    </main>
   </body>
 </html>
