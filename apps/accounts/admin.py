@@ -27,7 +27,3 @@ class CustomUserAdmin(UserAdmin):
     )
 
     list_filter = ("role", "is_staff", "is_active")
-
-
-
-   
