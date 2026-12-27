@@ -1,0 +1,48 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login | Pokhara Stay</title>
+</head>
+<body>
+    <h1>Welcome Back</h1>
+    <p>Log in to your Pokhara Stay account.</p>
+
+    {% if form.errors %}
+        <p role="alert">
+            Invalid username or password. Please try again.
+        </p>
+    {% endif %}
+
+    {% if next %}
+        <p>Please log in to access the requested page.</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div>
+            {{ form.username.label_tag }}
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+
+        <div>
+            {{ form.password.label_tag }}
+            {{ form.password }}
+            {{ form.password.errors }}
+        </div>
+
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p>
+        Don't have an account?
+        <a href="{% url 'register' %}">Create an account</a>
+    </p>
+</body>
+</html>
