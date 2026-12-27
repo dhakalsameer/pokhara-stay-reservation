@@ -47,6 +47,10 @@
           {{ booking.get_status_display }}
         </p>
       </section>
+      <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+      </form>
 
       <a href="{% url 'booking_create' %}"> Create Another Booking </a>
     </main>
